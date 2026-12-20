@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ASMR Bulucu</title>
+<style>
+body{font-family:Arial;max-width:600px;margin:20px auto;padding:10px}
+input{width:70%;padding:10px;font-size:16px}
+button{padding:10px 15px;font-size:16px}
+.card{border:1px solid #ddd;padding:10px;margin-top:15px;border-radius:10px}
+video{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<h2>🎧 ASMR Bulucu</h2>
+<input id="q" placeholder="örn: tapping, yağmur, fısıltı">
+<button onclick="ara()">Ara</button>
+<br><br>
+<button onclick="hizli('tapping')">Tapping</button>
+<button onclick="hizli('whisper')">Fısıltı</button>
+<button onclick="hizli('rain')">Yağmur</button>
+<div id="sonuc"></div>
+<script>
+async function hizli(kelime){
+  document.getElementById('q').value = kelime;
+  ara();
+}
+async function ara(){
+  let q = document.getElementById('q').value;
+  let alan = document.getElementById('sonuc');
+  alan.innerHTML = "Aranıyor...";
+  let url = `https://archive.org/advancedsearch.php?q=title:(${q})+AND+mediatype:movies&fl[]=identifier&fl[]=title&rows=10&output=json`;
+  let res = await fetch(url);
+  let data = await res.json();
+  let html = "";
+  data.response.docs.forEach(v=>{
+    html += `<div class="card">
+      <b>${v.title}</b><br>
+      <a href="https://archive.org/details/${v.identifier}" target="_blank">İzle / İndir</a>
+      <video src="https://archive.org/download/${v.identifier}/${v.identifier}.mp4" controls></video>
+    </div>`;
+  });
+  if(!html) html = "Bulunamadı, başka kelime dene.";
+  alan.innerHTML = html;
+}
+</script>
+</body>
+</html>
